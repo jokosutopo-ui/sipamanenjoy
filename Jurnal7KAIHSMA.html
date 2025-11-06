@@ -1,0 +1,2215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal 7 KAIH SMA Negeri 1 Montong</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #1e40af 0%, #7c3aed 100%); }
+        .card-shadow { box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .habit-card { transition: all 0.3s ease; }
+        .habit-card:hover { transform: translateY(-2px); }
+        .school-header { background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Login Screen -->
+    <div id="loginScreen" class="min-h-screen gradient-bg flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl card-shadow p-8 w-full max-w-md">
+            <div class="text-center mb-8">
+                <div class="text-4xl mb-4">🏫</div>
+                <h1 class="text-2xl font-bold text-gray-800 mb-1">Jurnal 7 KAIH</h1>
+                <h2 class="text-lg font-semibold text-blue-600 mb-2">SMA Negeri 1 Montong</h2>
+                <p class="text-gray-600 text-sm">7 Kebiasaan Anak Indonesia Hebat</p>
+            </div>
+            
+            <!-- Login Type Selection -->
+            <div id="loginTypeSelection" class="space-y-4 mb-6">
+                <h3 class="text-lg font-semibold text-gray-800 text-center mb-4">Pilih Jenis Akun</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="selectLoginType('student')" class="p-4 border-2 border-blue-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition duration-200 text-center">
+                        <div class="text-3xl mb-2">👨‍🎓</div>
+                        <div class="font-medium text-gray-800">Siswa</div>
+                    </button>
+                    <button onclick="selectLoginType('teacher')" class="p-4 border-2 border-green-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition duration-200 text-center">
+                        <div class="text-3xl mb-2">👨‍🏫</div>
+                        <div class="font-medium text-gray-800">Guru</div>
+                    </button>
+                </div>
+            </div>
+
+            <form id="loginForm" class="space-y-6 hidden">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                    <input type="text" id="username" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Masukkan username">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <input type="password" id="password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Masukkan password">
+                </div>
+                
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition duration-200">
+                    Masuk
+                </button>
+                
+                <button type="button" onclick="backToSelection()" class="w-full bg-gray-500 hover:bg-gray-600 text-white font-medium py-2 px-4 rounded-lg transition duration-200">
+                    Kembali
+                </button>
+            </form>
+            
+            <div id="loginInfo" class="mt-6 p-4 bg-blue-50 rounded-lg hidden">
+                <p class="text-sm text-blue-800 font-medium mb-2">Dibuat Oleh:</p>
+                <div id="studentInfo" class="hidden">
+                    <p class="text-xs text-blue-700">Tim Pengembang SMA Negeri 1 Montong</p>
+                </div>
+                <div id="teacherInfo" class="hidden">
+                    <p class="text-xs text-blue-700">Tim Pengembang SMA Negeri 1 Montong</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Dashboard -->
+    <div id="teacherDashboard" class="hidden min-h-screen bg-gray-50">
+        <nav class="school-header shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center text-white">
+                        <span class="text-2xl">🏫</span>
+                        <div class="ml-3">
+                            <h1 class="text-lg font-semibold">Jurnal 7 KAIH - Dashboard Guru</h1>
+                            <p class="text-sm opacity-90">SMA Negeri 1 Montong</p>
+                        </div>
+                    </div>
+                    <button onclick="logout()" class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-4 py-2 rounded-lg text-sm transition">
+                        Keluar
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-xl card-shadow p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 bg-blue-100 rounded-full">
+                            <span class="text-2xl">👥</span>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Total Siswa</p>
+                            <p class="text-2xl font-bold text-gray-900" id="totalStudentsTeacher">7</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl card-shadow p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 bg-green-100 rounded-full">
+                            <span class="text-2xl">📊</span>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Laporan Hari Ini</p>
+                            <p class="text-2xl font-bold text-gray-900" id="todayReportsTeacher">0</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl card-shadow p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 bg-yellow-100 rounded-full">
+                            <span class="text-2xl">⭐</span>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Rata-rata Poin</p>
+                            <p class="text-2xl font-bold text-gray-900" id="avgPointsTeacher">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl card-shadow p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 bg-purple-100 rounded-full">
+                            <span class="text-2xl">🏆</span>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Siswa Aktif</p>
+                            <p class="text-2xl font-bold text-gray-900" id="activeStudentsTeacher">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl card-shadow p-6 mb-8">
+                <h2 class="text-xl font-semibold text-gray-900 mb-6">Monitoring Siswa</h2>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">NIS</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kelas</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Poin</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Terakhir Update</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentReportsTeacher" class="bg-white divide-y divide-gray-200">
+                            <!-- Data akan diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Student Detail Modal -->
+            <div id="studentDetailModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+                <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-4xl shadow-lg rounded-md bg-white">
+                    <div class="mt-3">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-medium text-gray-900" id="modalStudentName">Detail Aktivitas Siswa</h3>
+                            <button onclick="closeStudentModal()" class="text-gray-400 hover:text-gray-600">
+                                <span class="text-2xl">&times;</span>
+                            </button>
+                        </div>
+                        
+                        <!-- Student Info -->
+                        <div class="bg-blue-50 rounded-lg p-4 mb-6">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">NIS</p>
+                                    <p class="text-lg font-semibold text-gray-900" id="modalStudentNIS"></p>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">Total Poin</p>
+                                    <p class="text-lg font-semibold text-blue-600" id="modalStudentPoints"></p>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">Reward Saat Ini</p>
+                                    <p class="text-lg font-semibold text-green-600" id="modalStudentReward"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Give Reward Section -->
+                        <div class="bg-yellow-50 rounded-lg p-4 mb-6">
+                            <h4 class="text-md font-semibold text-yellow-800 mb-3">🏆 Berikan Reward Tambahan</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Jenis Reward:</label>
+                                    <select id="rewardType" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                                        <option value="">Pilih jenis reward</option>
+                                        <option value="excellent">Prestasi Luar Biasa (+50 poin)</option>
+                                        <option value="improvement">Peningkatan Signifikan (+30 poin)</option>
+                                        <option value="consistency">Konsistensi Baik (+20 poin)</option>
+                                        <option value="participation">Partisipasi Aktif (+10 poin)</option>
+                                        <option value="custom">Poin Kustom</option>
+                                    </select>
+                                </div>
+                                <div id="customPointsDiv" class="hidden">
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Jumlah Poin:</label>
+                                    <input type="number" id="customPoints" class="w-full px-3 py-2 border border-gray-300 rounded-lg" min="1" max="100">
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Alasan/Catatan:</label>
+                                <textarea id="rewardReason" class="w-full px-3 py-2 border border-gray-300 rounded-lg" rows="2" placeholder="Berikan alasan pemberian reward..."></textarea>
+                            </div>
+                            <button onclick="giveReward()" class="mt-3 bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg">
+                                Berikan Reward
+                            </button>
+                        </div>
+
+                        <!-- Activity History -->
+                        <div class="mb-6">
+                            <h4 class="text-md font-semibold text-gray-900 mb-3">📊 Riwayat Aktivitas (7 Hari Terakhir)</h4>
+                            <div id="activityHistory" class="space-y-4">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                        </div>
+
+                        <!-- Reward History -->
+                        <div class="mb-6">
+                            <h4 class="text-md font-semibold text-gray-900 mb-3">🎁 Riwayat Reward</h4>
+                            <div id="rewardHistory" class="space-y-2">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Management Section -->
+            <div class="bg-white rounded-xl card-shadow p-6 mb-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-semibold text-gray-900">👥 Manajemen Data Siswa</h2>
+                    <div class="flex space-x-3">
+                        <button onclick="openAddStudentModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm">
+                            ➕ Tambah Siswa
+                        </button>
+                        <button onclick="openUploadModal()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm">
+                            📊 Upload Excel
+                        </button>
+                        <button onclick="downloadTemplate()" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm">
+                            📥 Template Excel
+                        </button>
+                        <button onclick="openDeleteExcelModal()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm">
+                            🗑️ Hapus via Excel
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Student List with Actions -->
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">NIS</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kelas</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Poin</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentManagementTable" class="bg-white divide-y divide-gray-200">
+                            <!-- Data akan diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Teacher Tools -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl card-shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">📝 Buat Pengumuman</h3>
+                    <textarea id="announcementText" class="w-full p-3 border border-gray-300 rounded-lg mb-4" rows="4" placeholder="Tulis pengumuman untuk siswa..."></textarea>
+                    <button onclick="createAnnouncement()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg">
+                        Kirim Pengumuman
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-xl card-shadow p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">📈 Analisis Kebiasaan</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Bangun Pagi</span>
+                            <span class="text-sm font-semibold" id="habitBangunPagi">0%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Beribadah</span>
+                            <span class="text-sm font-semibold" id="habitBeribadah">0%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Berolahraga</span>
+                            <span class="text-sm font-semibold" id="habitOlahraga">0%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Makan Sehat</span>
+                            <span class="text-sm font-semibold" id="habitMakanSehat">0%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Gemar Belajar</span>
+                            <span class="text-sm font-semibold" id="habitBelajar">0%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Bermasyarakat</span>
+                            <span class="text-sm font-semibold" id="habitBermasyarakat">0%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-gray-600">Tidur Cepat</span>
+                            <span class="text-sm font-semibold" id="habitTidurCepat">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="hidden min-h-screen bg-gray-50">
+        <nav class="school-header shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center text-white">
+                        <span class="text-2xl">🏫</span>
+                        <div class="ml-3">
+                            <h1 class="text-lg font-semibold">Jurnal 7 KAIH - Admin Dashboard</h1>
+                            <p class="text-sm opacity-90">SMA Negeri 1 Montong</p>
+                        </div>
+                    </div>
+                    <button onclick="logout()" class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-4 py-2 rounded-lg text-sm transition">
+                        Keluar
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-xl card-shadow p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 bg-blue-100 rounded-full">
+                            <span class="text-2xl">👥</span>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Total Siswa</p>
+                            <p class="text-2xl font-bold text-gray-900" id="totalStudents">7</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl card-shadow p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 bg-green-100 rounded-full">
+                            <span class="text-2xl">📊</span>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Laporan Hari Ini</p>
+                            <p class="text-2xl font-bold text-gray-900" id="todayReports">0</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl card-shadow p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 bg-yellow-100 rounded-full">
+                            <span class="text-2xl">⭐</span>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Rata-rata Poin</p>
+                            <p class="text-2xl font-bold text-gray-900" id="avgPoints">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl card-shadow p-6">
+                    <div class="flex items-center">
+                        <div class="p-3 bg-purple-100 rounded-full">
+                            <span class="text-2xl">🏆</span>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-600">Siswa Aktif</p>
+                            <p class="text-2xl font-bold text-gray-900" id="activeStudents">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl card-shadow p-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-6">Data Siswa Kelas XI-A</h2>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">NIS</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kelas</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Poin</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Terakhir Update</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentReports" class="bg-white divide-y divide-gray-200">
+                            <!-- Data akan diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Student Modal -->
+    <div id="addStudentModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-md shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-medium text-gray-900">➕ Tambah Siswa Baru</h3>
+                    <button onclick="closeAddStudentModal()" class="text-gray-400 hover:text-gray-600">
+                        <span class="text-2xl">&times;</span>
+                    </button>
+                </div>
+                
+                <form id="addStudentForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">NIS:</label>
+                        <input type="text" id="newStudentNIS" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Masukkan NIS siswa" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap:</label>
+                        <input type="text" id="newStudentName" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Masukkan nama lengkap" required>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Kelas:</label>
+                        <select id="newStudentClass" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                            <option value="">Pilih Kelas</option>
+                            <option value="X-A">X-A</option>
+                            <option value="X-B">X-B</option>
+                            <option value="XI-A">XI-A</option>
+                            <option value="XI-B">XI-B</option>
+                            <option value="XII-A">XII-A</option>
+                            <option value="XII-B">XII-B</option>
+                        </select>
+                    </div>
+                    
+                    <div class="flex space-x-3 pt-4">
+                        <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+                            Tambah Siswa
+                        </button>
+                        <button type="button" onclick="closeAddStudentModal()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg">
+                            Batal
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Excel Modal -->
+    <div id="uploadExcelModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-md shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-medium text-gray-900">📊 Upload Data Excel</h3>
+                    <button onclick="closeUploadModal()" class="text-gray-400 hover:text-gray-600">
+                        <span class="text-2xl">&times;</span>
+                    </button>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="bg-blue-50 rounded-lg p-4">
+                        <h4 class="font-medium text-blue-900 mb-2">📋 Format File Excel (.xlsx/.xls):</h4>
+                        <ul class="text-sm text-blue-800 space-y-1">
+                            <li>• Kolom A: NIS</li>
+                            <li>• Kolom B: Nama Siswa</li>
+                            <li>• Kolom C: Kelas</li>
+                            <li>• Baris pertama adalah header (NIS, Nama Siswa, Kelas)</li>
+                            <li>• File harus berupa Excel (.xlsx atau .xls)</li>
+                            <li>• Gunakan Microsoft Excel untuk membuat file</li>
+                        </ul>
+                        <div class="mt-3 p-3 bg-blue-100 rounded">
+                            <p class="text-xs text-blue-700"><strong>Contoh format Excel:</strong></p>
+                            <table class="text-xs text-blue-700 mt-1 border-collapse">
+                                <tr class="border-b"><td class="border-r px-2 py-1 bg-gray-100">A</td><td class="border-r px-2 py-1 bg-gray-100">B</td><td class="px-2 py-1 bg-gray-100">C</td></tr>
+                                <tr class="border-b"><td class="border-r px-2 py-1">NIS</td><td class="border-r px-2 py-1">Nama Siswa</td><td class="px-2 py-1">Kelas</td></tr>
+                                <tr class="border-b"><td class="border-r px-2 py-1">1234</td><td class="border-r px-2 py-1">AHMAD BUDI</td><td class="px-2 py-1">XI-A</td></tr>
+                                <tr><td class="border-r px-2 py-1">1235</td><td class="border-r px-2 py-1">SITI AMINAH</td><td class="px-2 py-1">XI-B</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Pilih File Excel:</label>
+                        <input type="file" id="excelFileInput" accept=".xlsx,.xls" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    </div>
+                    
+                    <div class="flex space-x-3 pt-4">
+                        <button onclick="uploadExcelFile()" class="flex-1 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg">
+                            Upload & Import
+                        </button>
+                        <button onclick="closeUploadModal()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg">
+                            Batal
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Excel Modal -->
+    <div id="deleteExcelModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-md shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-medium text-red-600">🗑️ Hapus Siswa via Excel</h3>
+                    <button onclick="closeDeleteExcelModal()" class="text-gray-400 hover:text-gray-600">
+                        <span class="text-2xl">&times;</span>
+                    </button>
+                </div>
+                
+                <div class="space-y-4">
+                    <div class="bg-red-50 rounded-lg p-4">
+                        <h4 class="font-medium text-red-900 mb-2">⚠️ Format File Excel untuk Hapus (.xlsx/.xls):</h4>
+                        <ul class="text-sm text-red-800 space-y-1">
+                            <li>• Kolom A: NIS (siswa yang akan dihapus)</li>
+                            <li>• Baris pertama adalah header (NIS)</li>
+                            <li>• Satu NIS per baris</li>
+                            <li>• File harus berupa Excel (.xlsx atau .xls)</li>
+                        </ul>
+                        <div class="mt-3 p-3 bg-red-100 rounded">
+                            <p class="text-xs text-red-700"><strong>Contoh format Excel:</strong></p>
+                            <table class="text-xs text-red-700 mt-1 border-collapse">
+                                <tr class="border-b"><td class="border-r px-2 py-1 bg-gray-100">A</td></tr>
+                                <tr class="border-b"><td class="border-r px-2 py-1">NIS</td></tr>
+                                <tr class="border-b"><td class="border-r px-2 py-1">1234</td></tr>
+                                <tr><td class="border-r px-2 py-1">1235</td></tr>
+                            </table>
+                        </div>
+                        <p class="text-xs text-red-600 mt-2"><strong>PERINGATAN:</strong> Semua data jurnal dan reward siswa akan ikut terhapus!</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Pilih File Excel:</label>
+                        <input type="file" id="deleteExcelFileInput" accept=".xlsx,.xls" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                    </div>
+                    
+                    <div class="flex space-x-3 pt-4">
+                        <button onclick="deleteViaExcel()" class="flex-1 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg">
+                            Hapus Siswa
+                        </button>
+                        <button onclick="closeDeleteExcelModal()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg">
+                            Batal
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteConfirmModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-md shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-medium text-red-600">⚠️ Konfirmasi Hapus</h3>
+                    <button onclick="closeDeleteModal()" class="text-gray-400 hover:text-gray-600">
+                        <span class="text-2xl">&times;</span>
+                    </button>
+                </div>
+                
+                <div class="space-y-4">
+                    <p class="text-gray-700">Apakah Anda yakin ingin menghapus siswa ini?</p>
+                    <div class="bg-red-50 rounded-lg p-3">
+                        <p class="text-sm text-red-800"><strong>NIS:</strong> <span id="deleteStudentNIS"></span></p>
+                        <p class="text-sm text-red-800"><strong>Nama:</strong> <span id="deleteStudentName"></span></p>
+                        <p class="text-sm text-red-800"><strong>Kelas:</strong> <span id="deleteStudentClass"></span></p>
+                    </div>
+                    <p class="text-sm text-red-600"><strong>Peringatan:</strong> Semua data jurnal dan reward siswa ini akan ikut terhapus!</p>
+                    
+                    <div class="flex space-x-3 pt-4">
+                        <button onclick="confirmDeleteStudent()" class="flex-1 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg">
+                            Ya, Hapus
+                        </button>
+                        <button onclick="closeDeleteModal()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg">
+                            Batal
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Dashboard -->
+    <div id="studentDashboard" class="hidden min-h-screen bg-gray-50">
+        <nav class="school-header shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center text-white">
+                        <span class="text-2xl">🏫</span>
+                        <div class="ml-3">
+                            <h1 class="text-lg font-semibold">Jurnal 7 KAIH</h1>
+                            <p class="text-sm opacity-90">SMA Negeri 1 Montong</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center bg-white bg-opacity-20 px-3 py-1 rounded-full">
+                            <span class="text-yellow-300">⭐</span>
+                            <span class="ml-1 font-semibold text-white" id="userPoints">0 Poin</span>
+                        </div>
+                        <button onclick="logout()" class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-4 py-2 rounded-lg text-sm transition">
+                            Keluar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-1">Selamat datang, <span id="studentName"></span>!</h2>
+                <p class="text-gray-600 mb-1">Kelas <span id="studentClass"></span> - NIS: <span id="studentNIS"></span></p>
+                <div class="bg-blue-50 rounded-lg p-4 mb-4">
+                    <p class="text-lg font-semibold text-blue-800" id="currentDateTime"></p>
+                </div>
+                
+                <!-- Manual Date and Time Input -->
+                <div class="bg-white rounded-xl card-shadow p-6 mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">📅 Atur Tanggal & Waktu Jurnal</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Jurnal:</label>
+                            <input type="date" id="journalDate" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Waktu Pengisian:</label>
+                            <input type="time" id="journalTime" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                        </div>
+                    </div>
+                </div>
+                
+                <p class="text-gray-500 text-sm">Isi jurnal 7 kebiasaan hebatmu</p>
+            </div>
+
+            <!-- Announcements Section -->
+            <div id="announcementsSection" class="bg-blue-50 rounded-xl p-6 mb-6">
+                <h3 class="text-lg font-semibold text-blue-900 mb-4">📢 Pengumuman dari Guru</h3>
+                <div id="announcementsList" class="space-y-3">
+                    <p class="text-sm text-blue-700">Belum ada pengumuman terbaru.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <div class="habit-card bg-blue-100 rounded-xl card-shadow p-6">
+                    <div class="text-center mb-4">
+                        <div class="text-4xl mb-2">🌅</div>
+                        <h3 class="font-semibold text-blue-900">Bangun Pagi</h3>
+                        <p class="text-sm text-blue-700 mt-2">Melatih disiplin dan mengatur waktu, serta meningkatkan kesehatan fisik dan mental</p>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2 mb-3">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Tanggal:</label>
+                                <input type="date" class="habit-detail w-full text-xs border border-gray-300 rounded px-2 py-1" data-detail="bangun-pagi-tanggal">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Waktu:</label>
+                                <input type="time" class="habit-detail w-full text-xs border border-gray-300 rounded px-2 py-1" data-detail="bangun-pagi-waktu">
+                            </div>
+                        </div>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="habit-check rounded text-red-600" data-habit="bangun-pagi" data-points="10">
+                            <span class="ml-2 text-sm">Bangun sebelum jam 6 pagi</span>
+                        </label>
+                        <div class="mt-2">
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Waktu bangun:</label>
+                            <input type="time" class="habit-detail w-full text-sm border border-gray-300 rounded px-2 py-1" data-detail="waktu-bangun">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="habit-card bg-green-100 rounded-xl card-shadow p-6">
+                    <div class="text-center mb-4">
+                        <div class="text-4xl mb-2">🤲</div>
+                        <h3 class="font-semibold text-green-900">Beribadah</h3>
+                        <p class="text-sm text-green-700 mt-2">Membentuk karakter positif, mendekatkan diri kepada Tuhan, dan meningkatkan nilai-nilai etika, moral, spiritual, dan sosial</p>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="grid grid-cols-2 gap-2 mb-3">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Tanggal:</label>
+                                <input type="date" class="habit-detail w-full text-xs border border-gray-300 rounded px-2 py-1" data-detail="beribadah-tanggal">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Waktu:</label>
+                                <input type="time" class="habit-detail w-full text-xs border border-gray-300 rounded px-2 py-1" data-detail="beribadah-waktu">
+                            </div>
+                        </div>
+                        <div class="text-xs font-medium text-gray-700 mb-2">Sholat yang dilaksanakan:</div>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="habit-detail rounded text-red-600" data-detail="sholat-subuh">
+                            <span class="ml-2 text-xs">Subuh</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="habit-detail rounded text-red-600" data-detail="sholat-dhuhur">
+                            <span class="ml-2 text-xs">Dhuhur</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="habit-detail rounded text-red-600" data-detail="sholat-ashar">
+                            <span class="ml-2 text-xs">Ashar</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="habit-detail rounded text-red-600" data-detail="sholat-magrib">
+                            <span class="ml-2 text-xs">Magrib</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="habit-detail rounded text-red-600" data-detail="sholat-isya">
+                            <span class="ml-2 text-xs">Isya</span>
+                        </label>
+                        <div class="text-xs font-medium text-gray-700 mb-2 mt-3">Kegiatan ibadah lainnya:</div>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="habit-detail rounded text-red-600" data-detail="sholat-tahajud">
+                            <span class="ml-2 text-xs">Sholat Tahajud</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="habit-detail rounded text-red-600" data-detail="sholat-dhuha">
+                            <span class="ml-2 text-xs">Sholat Dhuha</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="habit-detail rounded text-red-600" data-detail="baca-quran">
+                            <span class="ml-2 text-xs">Membaca Al-Quran</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="habit-detail rounded text-red-600" data-detail="dzikir">
+                            <span class="ml-2 text-xs">Dzikir & Doa</span>
+                        </label>
+                        <label class="flex items-center mt-3">
+                            <input type="checkbox" class="habit-check rounded text-red-600" data-habit="beribadah" data-points="15">
+                            <span class="ml-2 text-sm font-medium">Melaksanakan ibadah tepat waktu</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="habit-card bg-pink-100 rounded-xl card-shadow p-6">
+                    <div class="text-center mb-4">
+                        <div class="text-4xl mb-2">🏃</div>
+                        <h3 class="font-semibold text-pink-900">Berolahraga</h3>
+                        <p class="text-sm text-pink-700 mt-2">Menjaga kesehatan fisik dan mental, serta membentuk gaya hidup sehat</p>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2 mb-3">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Tanggal:</label>
+                                <input type="date" class="habit-detail w-full text-xs border border-gray-300 rounded px-2 py-1" data-detail="olahraga-tanggal">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Waktu:</label>
+                                <input type="time" class="habit-detail w-full text-xs border border-gray-300 rounded px-2 py-1" data-detail="olahraga-waktu">
+                            </div>
+                        </div>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="habit-check rounded text-red-600" data-habit="olahraga" data-points="10">
+                            <span class="ml-2 text-sm">Berolahraga minimal 30 menit</span>
+                        </label>
+                        <div class="mt-2">
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Jenis olahraga:</label>
+                            <select class="habit-detail w-full text-sm border border-gray-300 rounded px-2 py-1" data-detail="jenis-olahraga">
+                                <option value="">Pilih jenis olahraga</option>
+                                <option value="lari">Lari/Jogging</option>
+                                <option value="sepak-bola">Sepak Bola</option>
+                                <option value="bulu-tangkis">Bulu Tangkis</option>
+                                <option value="basket">Basket</option>
+                                <option value="voli">Voli</option>
+                                <option value="senam">Senam</option>
+                                <option value="renang">Renang</option>
+                                <option value="bersepeda">Bersepeda</option>
+                                <option value="lainnya">Lainnya</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="habit-card bg-orange-100 rounded-xl card-shadow p-6">
+                    <div class="text-center mb-4">
+                        <div class="text-4xl mb-2">🥗</div>
+                        <h3 class="font-semibold text-orange-900">Makan Sehat</h3>
+                        <p class="text-sm text-orange-700 mt-2">Memenuhi kebutuhan nutrisi tubuh untuk mendukung pertumbuhan dan kecerdasan</p>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2 mb-3">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Tanggal:</label>
+                                <input type="date" class="habit-detail w-full text-xs border border-gray-300 rounded px-2 py-1" data-detail="makan-sehat-tanggal">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Waktu:</label>
+                                <input type="time" class="habit-detail w-full text-xs border border-gray-300 rounded px-2 py-1" data-detail="makan-sehat-waktu">
+                            </div>
+                        </div>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="habit-check rounded text-red-600" data-habit="makan-sehat" data-points="10">
+                            <span class="ml-2 text-sm">Makan makanan bergizi seimbang</span>
+                        </label>
+                        <div class="space-y-2">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Sarapan:</label>
+                                <input type="text" class="habit-detail w-full text-xs border border-gray-300 rounded px-2 py-1" data-detail="makanan-pagi" placeholder="Contoh: Nasi, telur, sayur">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Makan Siang:</label>
+                                <input type="text" class="habit-detail w-full text-xs border border-gray-300 rounded px-2 py-1" data-detail="makanan-siang" placeholder="Contoh: Nasi, ikan, sayur">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Makan Malam:</label>
+                                <input type="text" class="habit-detail w-full text-xs border border-gray-300 rounded px-2 py-1" data-detail="makanan-malam" placeholder="Contoh: Nasi, ayam, buah">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="habit-card bg-yellow-100 rounded-xl card-shadow p-6">
+                    <div class="text-center mb-4">
+                        <div class="text-4xl mb-2">📚</div>
+                        <h3 class="font-semibold text-yellow-900">Gemar Belajar</h3>
+                        <p class="text-sm text-yellow-700 mt-2">Menumbuhkan rasa ingin tahu, kreativitas, dan mengembangkan diri secara pribadi dan akademis</p>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2 mb-3">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Tanggal:</label>
+                                <input type="date" class="habit-detail w-full text-xs border border-gray-300 rounded px-2 py-1" data-detail="belajar-tanggal">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Waktu:</label>
+                                <input type="time" class="habit-detail w-full text-xs border border-gray-300 rounded px-2 py-1" data-detail="belajar-waktu">
+                            </div>
+                        </div>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="habit-check rounded text-red-600" data-habit="belajar" data-points="15">
+                            <span class="ml-2 text-sm">Belajar minimal 2 jam</span>
+                        </label>
+                        <div class="mt-2">
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Materi/Tema yang dipelajari:</label>
+                            <textarea class="habit-detail w-full text-xs border border-gray-300 rounded px-2 py-1" rows="3" data-detail="materi-belajar" placeholder="Contoh: Matematika (Trigonometri), Bahasa Indonesia (Puisi), Fisika (Gerak Lurus)"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="habit-card bg-amber-50 rounded-xl card-shadow p-6">
+                    <div class="text-center mb-4">
+                        <div class="text-4xl mb-2">🤝</div>
+                        <h3 class="font-semibold text-amber-900">Bermasyarakat</h3>
+                        <p class="text-sm text-amber-700 mt-2">Membentuk perilaku terlibat dalam kegiatan sosial dan lingkungan, serta menumbuhkan nilai gotong royong</p>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2 mb-3">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Tanggal:</label>
+                                <input type="date" class="habit-detail w-full text-xs border border-gray-300 rounded px-2 py-1" data-detail="bermasyarakat-tanggal">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Waktu:</label>
+                                <input type="time" class="habit-detail w-full text-xs border border-gray-300 rounded px-2 py-1" data-detail="bermasyarakat-waktu">
+                            </div>
+                        </div>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="habit-check rounded text-red-600" data-habit="bermasyarakat" data-points="10">
+                            <span class="ml-2 text-sm">Membantu kegiatan sosial</span>
+                        </label>
+                        <div class="mt-2">
+                            <label class="block text-xs font-medium text-gray-700 mb-1">Jenis kegiatan kemasyarakatan:</label>
+                            <select class="habit-detail w-full text-sm border border-gray-300 rounded px-2 py-1" data-detail="kegiatan-masyarakat">
+                                <option value="">Pilih kegiatan</option>
+                                <option value="gotong-royong">Gotong Royong</option>
+                                <option value="kerja-bakti">Kerja Bakti</option>
+                                <option value="ronda">Ronda/Siskamling</option>
+                                <option value="pengajian">Pengajian/Kegiatan Agama</option>
+                                <option value="posyandu">Posyandu</option>
+                                <option value="karang-taruna">Karang Taruna</option>
+                                <option value="pramuka">Pramuka</option>
+                                <option value="donor-darah">Donor Darah</option>
+                                <option value="bersih-lingkungan">Bersih Lingkungan</option>
+                                <option value="lainnya">Lainnya</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="habit-card bg-gray-100 rounded-xl card-shadow p-6 md:col-span-2 lg:col-span-1">
+                    <div class="text-center mb-4">
+                        <div class="text-4xl mb-2">😴</div>
+                        <h3 class="font-semibold text-gray-900">Tidur Cepat</h3>
+                        <p class="text-sm text-gray-600 mt-2">Memulihkan energi tubuh, menjaga kesehatan, dan mendukung bangun pagi</p>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2 mb-3">
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Tanggal:</label>
+                                <input type="date" class="habit-detail w-full text-xs border border-gray-300 rounded px-2 py-1" data-detail="tidur-cepat-tanggal">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Waktu:</label>
+                                <input type="time" class="habit-detail w-full text-xs border border-gray-300 rounded px-2 py-1" data-detail="tidur-cepat-waktu">
+                            </div>
+                        </div>
+                        <label class="flex items-center">
+                            <input type="checkbox" class="habit-check rounded text-red-600" data-habit="tidur-cepat" data-points="10">
+                            <span class="ml-2 text-sm">Tidur sebelum jam 9 malam</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl card-shadow p-6 mb-8">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Catatan Tambahan</h3>
+                <textarea id="notes" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent" rows="4" placeholder="Tulis catatan atau refleksi tentang kebiasaan hari ini..."></textarea>
+            </div>
+
+            <div class="text-center">
+                <button onclick="saveHabits()" class="bg-red-600 hover:bg-red-700 text-white font-medium py-3 px-8 rounded-lg transition duration-200">
+                    Simpan Jurnal Hari Ini
+                </button>
+            </div>
+
+            <!-- Reward Section -->
+            <div class="mt-12 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-xl p-6 text-white">
+                <h3 class="text-xl font-bold mb-4">🏆 Sistem Reward Jurnal 7 KAIH</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                        <div class="text-2xl mb-2">🥉</div>
+                        <h4 class="font-semibold">Siswa Teladan</h4>
+                        <p class="text-sm opacity-90">100 poin - Sertifikat Penghargaan</p>
+                    </div>
+                    <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                        <div class="text-2xl mb-2">🥈</div>
+                        <h4 class="font-semibold">Siswa Berprestasi</h4>
+                        <p class="text-sm opacity-90">300 poin - Piagam + Hadiah</p>
+                    </div>
+                    <div class="bg-white bg-opacity-20 rounded-lg p-4">
+                        <div class="text-2xl mb-2">🥇</div>
+                        <h4 class="font-semibold">Siswa Terbaik</h4>
+                        <p class="text-sm opacity-90">500 poin - Trofi + Beasiswa</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data siswa SMA Negeri 1 Montong - akan diload dari localStorage
+        let studentData = JSON.parse(localStorage.getItem('studentData_montong') || JSON.stringify({
+            '1693': { name: 'AFHAM NOVAL GIYOTAMI', class: 'X-A' },
+            '1694': { name: 'AFIFAH', class: 'X-A' },
+            '1697': { name: 'AHMAD REZA ALFARIZY', class: 'X-A' },
+            '1701': { name: 'ALVA DWY ANGGA', class: 'X-A' },
+            '1702': { name: 'AMANDA FEBRIYANTI', class: 'X-A' },
+            '1706': { name: 'ASLIHATUL HAMIDIYAH', class: 'X-A' },
+            '1709': { name: 'AYU NABILA', class: 'X-A' },
+            '1710': { name: 'AZZA FARIDHATUN NABILA', class: 'X-A' },
+            '1712':	{ name: 'BIMA DWI CAHYONO', class: 'X-A' },
+            '1713':	{ name: 'BINA EDI MULYONO', class: 'X-A' },
+            '1729':	{ name: 'ERVI FEBRIA VIRNANDA', class: 'X-A' },
+            '1731':	{ name: 'FADIA NESSA MELANI ZAINAB', class: 'X-A' },
+            '1732':	{ name: 'FAJAR BIMA RAMADHAN', class: 'X-A' },
+            '1733':	{ name: 'FEBI FIRNANDA', class: 'X-A' },
+            '1743':	{ name: 'HILDA AUREL JUNIA AZZAHRA', class: 'X-A' },
+            '1746':	{ name: 'JEKY FIRMANSYAH', class: 'X-A' },
+            '1750':	{ name: 'KANIA REFANDA', class: 'X-A' },
+            '1751':	{ name: 'KESYA RAHMA ANGGRAINI', class: 'X-A' },
+            '1605':	{ name: 'M MIZA BAHAUDIN', class: 'XI-A' },
+            '1606':	{ name: 'M TONI YOGA PRATAMA', class: 'XI-A' },
+            '1607':	{ name: 'MAESAROH', class: 'XI-A' },
+            '1579':	{ name: 'MUHAMMAD AZKA ALFAREZA', class: 'XI-A' },
+            '1619':	{ name: 'NAFAUL RIKA NUR CAHYATI', class: 'XI-A' },
+            '1626':	{ name: 'NIHAYATUL MAGFIROH', class: 'XI-A' },
+            '1627':	{ name: 'NIKO ANDIKA PRADANA', class: 'XI-A' },
+            '1634':	{ name: 'NYOVI PRANANDA DIDIN FERDIYANSYAH', class: 'XI-A' },
+            '1643':	{ name: 'RESA LAILATUL ULYA', class: 'XI-A' },
+        }));
+
+        // Data storage
+        let currentUser = null;
+        let currentLoginType = null;
+        let students = JSON.parse(localStorage.getItem('students_montong') || '{}');
+        let reports = JSON.parse(localStorage.getItem('reports_montong') || '{}');
+        let announcements = JSON.parse(localStorage.getItem('announcements_montong') || '[]');
+        let rewards = JSON.parse(localStorage.getItem('rewards_montong') || '{}');
+        let currentModalStudent = null;
+        let studentToDelete = null;
+
+        // Teacher data
+        const teacherData = {
+            'guru': { name: 'Guru Pembimbing', password: 'guru123' }
+        };
+
+        // Initialize student data if not exists
+        function initializeStudentData() {
+            Object.keys(studentData).forEach(nis => {
+                if (!students[nis]) {
+                    students[nis] = {
+                        name: studentData[nis].name,
+                        nis: nis,
+                        class: studentData[nis].class,
+                        totalPoints: 0,
+                        lastUpdate: null,
+                        dailyPoints: {}
+                    };
+                }
+            });
+            localStorage.setItem('students_montong', JSON.stringify(students));
+            localStorage.setItem('studentData_montong', JSON.stringify(studentData));
+        }
+        
+        // Initialize on load
+        initializeStudentData();
+
+        // Login type selection
+        function selectLoginType(type) {
+            currentLoginType = type;
+            document.getElementById('loginTypeSelection').classList.add('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('loginInfo').classList.remove('hidden');
+            
+            if (type === 'student') {
+                document.getElementById('studentInfo').classList.remove('hidden');
+                document.getElementById('teacherInfo').classList.add('hidden');
+            } else {
+                document.getElementById('teacherInfo').classList.remove('hidden');
+                document.getElementById('studentInfo').classList.add('hidden');
+            }
+        }
+
+        function backToSelection() {
+            document.getElementById('loginTypeSelection').classList.remove('hidden');
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('loginInfo').classList.add('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            currentLoginType = null;
+        }
+
+        // Login functionality
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            if (currentLoginType === 'student') {
+                if (studentData[password] && username.toLowerCase() === studentData[password].name.toLowerCase()) {
+                    currentUser = { 
+                        type: 'student', 
+                        name: studentData[password].name, 
+                        nis: password,
+                        class: studentData[password].class
+                    };
+                    showStudentDashboard();
+                } else {
+                    alert('Username atau NIS salah! Pastikan nama sesuai dengan data siswa.');
+                }
+            } else if (currentLoginType === 'teacher') {
+                if (teacherData[username] && teacherData[username].password === password) {
+                    currentUser = { 
+                        type: 'teacher', 
+                        name: teacherData[username].name,
+                        username: username
+                    };
+                    showTeacherDashboard();
+                } else {
+                    alert('Username atau password guru salah!');
+                }
+            } else if (username === 'admin' && password === 'admin') {
+                currentUser = { type: 'admin', username: 'admin' };
+                showAdminDashboard();
+            }
+        });
+
+        function showTeacherDashboard() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('studentDashboard').classList.add('hidden');
+            document.getElementById('adminDashboard').classList.add('hidden');
+            document.getElementById('teacherDashboard').classList.remove('hidden');
+            updateTeacherStats();
+        }
+
+        function showAdminDashboard() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('studentDashboard').classList.add('hidden');
+            document.getElementById('teacherDashboard').classList.add('hidden');
+            document.getElementById('adminDashboard').classList.remove('hidden');
+            updateAdminStats();
+        }
+
+        function showStudentDashboard() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('adminDashboard').classList.add('hidden');
+            document.getElementById('teacherDashboard').classList.add('hidden');
+            document.getElementById('studentDashboard').classList.remove('hidden');
+            document.getElementById('studentName').textContent = currentUser.name;
+            document.getElementById('studentClass').textContent = currentUser.class;
+            document.getElementById('studentNIS').textContent = currentUser.nis;
+            updateDateTime();
+            setDefaultDateTime();
+            updateStudentPoints();
+            loadTodayHabits();
+            loadAnnouncements();
+        }
+
+        function setDefaultDateTime() {
+            const now = new Date();
+            const today = now.toISOString().split('T')[0];
+            const currentTime = now.toTimeString().slice(0, 5);
+            
+            // Set default date and time for main journal
+            document.getElementById('journalDate').value = today;
+            document.getElementById('journalTime').value = currentTime;
+            
+            // Set default dates for all habit cards
+            const dateInputs = document.querySelectorAll('[data-detail$="-tanggal"]');
+            const timeInputs = document.querySelectorAll('[data-detail$="-waktu"]');
+            
+            dateInputs.forEach(input => {
+                if (!input.value) input.value = today;
+            });
+            
+            timeInputs.forEach(input => {
+                if (!input.value) input.value = currentTime;
+            });
+        }
+
+        function updateDateTime() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            };
+            document.getElementById('currentDateTime').textContent = now.toLocaleDateString('id-ID', options);
+        }
+
+        // Update time every second
+        setInterval(updateDateTime, 1000);
+
+        // Success notification function
+        function showSuccessNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-4 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300';
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <div class="text-2xl mr-3">✅</div>
+                    <div>
+                        <div class="font-semibold">Berhasil!</div>
+                        <div class="text-sm opacity-90">${message}</div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 5000);
+        }
+
+        // Teacher success notification function
+        function showTeacherSuccessNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 bg-yellow-500 text-white px-6 py-4 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300';
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <div class="text-2xl mr-3">🏆</div>
+                    <div>
+                        <div class="font-semibold">Reward Diberikan!</div>
+                        <div class="text-sm opacity-90">${message}</div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 5000);
+        }
+
+        function updateTeacherStats() {
+            const totalStudents = Object.keys(studentData).length;
+            const today = new Date().toDateString();
+            const todayReports = Object.values(reports).filter(report => 
+                new Date(report.date).toDateString() === today
+            ).length;
+            const avgPoints = totalStudents > 0 ? 
+                Object.values(students).reduce((sum, student) => sum + student.totalPoints, 0) / totalStudents : 0;
+            const activeStudents = Object.values(students).filter(student => student.lastUpdate).length;
+
+            document.getElementById('totalStudentsTeacher').textContent = totalStudents;
+            document.getElementById('todayReportsTeacher').textContent = todayReports;
+            document.getElementById('avgPointsTeacher').textContent = Math.round(avgPoints);
+            document.getElementById('activeStudentsTeacher').textContent = activeStudents;
+
+            // Update habit analysis
+            updateHabitAnalysis();
+
+            // Update student reports table for teacher
+            const tbody = document.getElementById('studentReportsTeacher');
+            tbody.innerHTML = '';
+            Object.values(students).forEach(student => {
+                const row = document.createElement('tr');
+                const status = student.lastUpdate ? 
+                    `<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Aktif</span>` :
+                    `<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Belum Aktif</span>`;
+                
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${student.nis}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${student.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${student.class}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${student.totalPoints} poin</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${student.lastUpdate || 'Belum ada'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${status}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <button onclick="viewStudentDetail('${student.nis}')" class="text-blue-600 hover:text-blue-900">Detail</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // Update student management table
+            updateStudentManagementTable();
+        }
+
+        function updateStudentManagementTable() {
+            const tbody = document.getElementById('studentManagementTable');
+            tbody.innerHTML = '';
+            
+            Object.values(students).forEach(student => {
+                const row = document.createElement('tr');
+                const status = student.lastUpdate ? 
+                    `<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Aktif</span>` :
+                    `<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Belum Aktif</span>`;
+                
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${student.nis}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${student.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${student.class}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${student.totalPoints} poin</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${status}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm space-x-2">
+                        <button onclick="viewStudentDetail('${student.nis}')" class="text-blue-600 hover:text-blue-900">Detail</button>
+                        <button onclick="openDeleteModal('${student.nis}')" class="text-red-600 hover:text-red-900">Hapus</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateAdminStats() {
+            const totalStudents = Object.keys(studentData).length;
+            const today = new Date().toDateString();
+            const todayReports = Object.values(reports).filter(report => 
+                new Date(report.date).toDateString() === today
+            ).length;
+            const avgPoints = totalStudents > 0 ? 
+                Object.values(students).reduce((sum, student) => sum + student.totalPoints, 0) / totalStudents : 0;
+            const activeStudents = Object.values(students).filter(student => student.lastUpdate).length;
+
+            document.getElementById('totalStudents').textContent = totalStudents;
+            document.getElementById('todayReports').textContent = todayReports;
+            document.getElementById('avgPoints').textContent = Math.round(avgPoints);
+            document.getElementById('activeStudents').textContent = activeStudents;
+
+            // Update student reports table
+            const tbody = document.getElementById('studentReports');
+            tbody.innerHTML = '';
+            Object.values(students).forEach(student => {
+                const row = document.createElement('tr');
+                const status = student.lastUpdate ? 
+                    `<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Aktif</span>` :
+                    `<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">Belum Aktif</span>`;
+                
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${student.nis}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${student.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${student.class}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${student.totalPoints} poin</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${student.lastUpdate || 'Belum ada'}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${status}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateStudentPoints() {
+            const student = students[currentUser.nis];
+            if (student) {
+                document.getElementById('userPoints').textContent = `${student.totalPoints} Poin`;
+            }
+        }
+
+        function loadTodayHabits() {
+            // Load based on current journal date
+            const journalDate = document.getElementById('journalDate').value;
+            if (!journalDate) return;
+            
+            const reportKey = `${currentUser.nis}-${journalDate}`;
+            const todayReport = reports[reportKey];
+            
+            if (todayReport) {
+                // Load journal time
+                if (todayReport.journalTime) {
+                    document.getElementById('journalTime').value = todayReport.journalTime;
+                }
+                
+                // Load saved habits
+                Object.keys(todayReport.habits).forEach(habit => {
+                    const checkbox = document.querySelector(`[data-habit="${habit}"]`);
+                    if (checkbox && todayReport.habits[habit]) {
+                        checkbox.checked = true;
+                    }
+                });
+                
+                // Load saved details
+                if (todayReport.details) {
+                    Object.keys(todayReport.details).forEach(detail => {
+                        const element = document.querySelector(`[data-detail="${detail}"]`);
+                        if (element) {
+                            if (element.type === 'checkbox') {
+                                element.checked = todayReport.details[detail];
+                            } else {
+                                element.value = todayReport.details[detail];
+                            }
+                        }
+                    });
+                }
+                
+                // Load notes
+                if (todayReport.notes) {
+                    document.getElementById('notes').value = todayReport.notes;
+                }
+            }
+        }
+
+        // Add event listener for journal date change
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                const journalDateInput = document.getElementById('journalDate');
+                if (journalDateInput) {
+                    journalDateInput.addEventListener('change', loadTodayHabits);
+                }
+            }, 1000);
+        });
+
+        function saveHabits() {
+            const journalDate = document.getElementById('journalDate').value;
+            const journalTime = document.getElementById('journalTime').value;
+            
+            if (!journalDate) {
+                alert('Mohon isi tanggal jurnal terlebih dahulu!');
+                return;
+            }
+            
+            const reportKey = `${currentUser.nis}-${journalDate}`;
+            const checkboxes = document.querySelectorAll('.habit-check');
+            const detailElements = document.querySelectorAll('.habit-detail');
+            const notes = document.getElementById('notes').value;
+            
+            let habits = {};
+            let details = {};
+            let totalPoints = 0;
+            
+            // Save habits and points
+            checkboxes.forEach(checkbox => {
+                const habit = checkbox.dataset.habit;
+                const points = parseInt(checkbox.dataset.points);
+                habits[habit] = checkbox.checked;
+                if (checkbox.checked) {
+                    totalPoints += points;
+                }
+            });
+            
+            // Save details
+            detailElements.forEach(element => {
+                const detail = element.dataset.detail;
+                if (element.type === 'checkbox') {
+                    details[detail] = element.checked;
+                } else {
+                    details[detail] = element.value;
+                }
+            });
+            
+            // Save report with manual date and time
+            reports[reportKey] = {
+                studentNis: currentUser.nis,
+                studentName: currentUser.name,
+                studentClass: currentUser.class,
+                journalDate: journalDate,
+                journalTime: journalTime,
+                date: new Date().toISOString(),
+                habits: habits,
+                details: details,
+                notes: notes,
+                points: totalPoints
+            };
+            
+            // Update student total points
+            if (!students[currentUser.nis].dailyPoints) {
+                students[currentUser.nis].dailyPoints = {};
+            }
+            
+            const previousPoints = students[currentUser.nis].dailyPoints[journalDate] || 0;
+            students[currentUser.nis].dailyPoints[journalDate] = totalPoints;
+            students[currentUser.nis].totalPoints = students[currentUser.nis].totalPoints - previousPoints + totalPoints;
+            students[currentUser.nis].lastUpdate = new Date().toLocaleString('id-ID');
+            
+            // Save to localStorage
+            localStorage.setItem('reports_montong', JSON.stringify(reports));
+            localStorage.setItem('students_montong', JSON.stringify(students));
+            
+            updateStudentPoints();
+            
+            // Show success message with reward info
+            let rewardMessage = '';
+            const currentTotal = students[currentUser.nis].totalPoints;
+            if (currentTotal >= 500) {
+                rewardMessage = ' 🥇 Selamat! Kamu sudah mencapai level Siswa Terbaik!';
+            } else if (currentTotal >= 300) {
+                rewardMessage = ' 🥈 Hebat! Kamu sudah mencapai level Siswa Berprestasi!';
+            } else if (currentTotal >= 100) {
+                rewardMessage = ' 🥉 Bagus! Kamu sudah mencapai level Siswa Teladan!';
+            }
+            
+            const formattedDate = new Date(journalDate).toLocaleDateString('id-ID');
+            
+            // Show success notification
+            showSuccessNotification(`Jurnal tanggal ${formattedDate} berhasil disimpan! Kamu mendapat ${totalPoints} poin.${rewardMessage} 🎉`);
+        }
+
+        // Teacher functions
+        function createAnnouncement() {
+            const text = document.getElementById('announcementText').value.trim();
+            if (!text) {
+                alert('Mohon isi pengumuman terlebih dahulu!');
+                return;
+            }
+
+            const announcement = {
+                id: Date.now(),
+                text: text,
+                date: new Date().toLocaleString('id-ID'),
+                author: currentUser.name
+            };
+
+            announcements.unshift(announcement);
+            localStorage.setItem('announcements_montong', JSON.stringify(announcements));
+            document.getElementById('announcementText').value = '';
+            
+            // Show success notification for announcement
+            showTeacherSuccessNotification('Pengumuman berhasil dikirim ke semua siswa! 📢');
+        }
+
+        function updateHabitAnalysis() {
+            const totalReports = Object.values(reports).length;
+            if (totalReports === 0) return;
+
+            const habits = ['bangun-pagi', 'beribadah', 'olahraga', 'makan-sehat', 'belajar', 'bermasyarakat', 'tidur-cepat'];
+            
+            habits.forEach(habit => {
+                const completedCount = Object.values(reports).filter(report => report.habits[habit]).length;
+                const percentage = Math.round((completedCount / totalReports) * 100);
+                
+                const elementMap = {
+                    'bangun-pagi': 'habitBangunPagi',
+                    'beribadah': 'habitBeribadah',
+                    'olahraga': 'habitOlahraga',
+                    'makan-sehat': 'habitMakanSehat',
+                    'belajar': 'habitBelajar',
+                    'bermasyarakat': 'habitBermasyarakat',
+                    'tidur-cepat': 'habitTidurCepat'
+                };
+                
+                const element = document.getElementById(elementMap[habit]);
+                if (element) {
+                    element.textContent = `${percentage}%`;
+                }
+            });
+        }
+
+        function viewStudentDetail(nis) {
+            const student = students[nis];
+            if (!student) return;
+
+            currentModalStudent = nis;
+            
+            // Update modal content
+            document.getElementById('modalStudentName').textContent = `Detail Aktivitas - ${student.name}`;
+            document.getElementById('modalStudentNIS').textContent = student.nis;
+            document.getElementById('modalStudentPoints').textContent = `${student.totalPoints} Poin`;
+            
+            // Determine current reward level
+            let rewardLevel = 'Belum Ada';
+            if (student.totalPoints >= 500) rewardLevel = '🥇 Siswa Terbaik';
+            else if (student.totalPoints >= 300) rewardLevel = '🥈 Siswa Berprestasi';
+            else if (student.totalPoints >= 100) rewardLevel = '🥉 Siswa Teladan';
+            
+            document.getElementById('modalStudentReward').textContent = rewardLevel;
+            
+            // Load activity history
+            loadActivityHistory(nis);
+            
+            // Load reward history
+            loadRewardHistory(nis);
+            
+            // Show modal
+            document.getElementById('studentDetailModal').classList.remove('hidden');
+        }
+
+        function closeStudentModal() {
+            document.getElementById('studentDetailModal').classList.add('hidden');
+            currentModalStudent = null;
+            
+            // Reset form
+            document.getElementById('rewardType').value = '';
+            document.getElementById('customPoints').value = '';
+            document.getElementById('rewardReason').value = '';
+            document.getElementById('customPointsDiv').classList.add('hidden');
+        }
+
+        function loadActivityHistory(nis) {
+            const studentReports = Object.values(reports)
+                .filter(report => report.studentNis === nis)
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .slice(0, 7);
+
+            const activityHistory = document.getElementById('activityHistory');
+            
+            if (studentReports.length === 0) {
+                activityHistory.innerHTML = '<p class="text-gray-500 text-sm">Belum ada aktivitas yang tercatat.</p>';
+                return;
+            }
+
+            activityHistory.innerHTML = '';
+            
+            studentReports.forEach(report => {
+                const reportDate = new Date(report.journalDate || report.date).toLocaleDateString('id-ID');
+                const habitNames = {
+                    'bangun-pagi': 'Bangun Pagi',
+                    'beribadah': 'Beribadah',
+                    'olahraga': 'Berolahraga',
+                    'makan-sehat': 'Makan Sehat',
+                    'belajar': 'Gemar Belajar',
+                    'bermasyarakat': 'Bermasyarakat',
+                    'tidur-cepat': 'Tidur Cepat'
+                };
+
+                const completedHabits = Object.keys(report.habits)
+                    .filter(habit => report.habits[habit])
+                    .map(habit => habitNames[habit])
+                    .join(', ');
+
+                const activityDiv = document.createElement('div');
+                activityDiv.className = 'bg-gray-50 rounded-lg p-4 border';
+                activityDiv.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h5 class="font-medium text-gray-900">📅 ${reportDate}</h5>
+                        <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2 py-1 rounded">${report.points} poin</span>
+                    </div>
+                    <div class="text-sm text-gray-600 mb-2">
+                        <strong>Kebiasaan yang dilakukan:</strong><br>
+                        ${completedHabits || 'Tidak ada kebiasaan yang dicatat'}
+                    </div>
+                    ${report.details ? `
+                        <div class="text-xs text-gray-500 mb-2">
+                            <strong>Detail Aktivitas:</strong><br>
+                            ${formatActivityDetails(report.details)}
+                        </div>
+                    ` : ''}
+                    ${report.notes ? `
+                        <div class="text-xs text-gray-500">
+                            <strong>Catatan:</strong> ${report.notes}
+                        </div>
+                    ` : ''}
+                `;
+                activityHistory.appendChild(activityDiv);
+            });
+        }
+
+        function formatActivityDetails(details) {
+            let formatted = [];
+            
+            // Format specific details
+            if (details['waktu-bangun']) {
+                formatted.push(`Bangun jam: ${details['waktu-bangun']}`);
+            }
+            if (details['jenis-olahraga']) {
+                formatted.push(`Olahraga: ${details['jenis-olahraga']}`);
+            }
+            if (details['materi-belajar']) {
+                formatted.push(`Belajar: ${details['materi-belajar']}`);
+            }
+            if (details['kegiatan-masyarakat']) {
+                formatted.push(`Kegiatan: ${details['kegiatan-masyarakat']}`);
+            }
+            
+            // Format prayer activities
+            const prayers = [];
+            if (details['sholat-subuh']) prayers.push('Subuh');
+            if (details['sholat-dhuhur']) prayers.push('Dhuhur');
+            if (details['sholat-ashar']) prayers.push('Ashar');
+            if (details['sholat-magrib']) prayers.push('Magrib');
+            if (details['sholat-isya']) prayers.push('Isya');
+            if (details['sholat-tahajud']) prayers.push('Tahajud');
+            if (details['sholat-dhuha']) prayers.push('Dhuha');
+            if (details['baca-quran']) prayers.push('Baca Al-Quran');
+            if (details['dzikir']) prayers.push('Dzikir & Doa');
+            
+            if (prayers.length > 0) {
+                formatted.push(`Ibadah: ${prayers.join(', ')}`);
+            }
+            
+            return formatted.join('<br>') || 'Detail tidak tersedia';
+        }
+
+        function loadRewardHistory(nis) {
+            const studentRewards = rewards[nis] || [];
+            const rewardHistory = document.getElementById('rewardHistory');
+            
+            if (studentRewards.length === 0) {
+                rewardHistory.innerHTML = '<p class="text-gray-500 text-sm">Belum ada reward yang diberikan.</p>';
+                return;
+            }
+
+            rewardHistory.innerHTML = '';
+            
+            studentRewards.slice().reverse().forEach(reward => {
+                const rewardDiv = document.createElement('div');
+                rewardDiv.className = 'bg-yellow-50 rounded-lg p-3 border border-yellow-200';
+                rewardDiv.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="font-medium text-yellow-800">${reward.type}</p>
+                            <p class="text-sm text-yellow-700">${reward.reason}</p>
+                            <p class="text-xs text-yellow-600">Oleh: ${reward.givenBy} - ${reward.date}</p>
+                        </div>
+                        <span class="bg-yellow-200 text-yellow-800 text-sm font-medium px-2 py-1 rounded">+${reward.points} poin</span>
+                    </div>
+                `;
+                rewardHistory.appendChild(rewardDiv);
+            });
+        }
+
+        // Handle reward type change
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                const rewardTypeSelect = document.getElementById('rewardType');
+                if (rewardTypeSelect) {
+                    rewardTypeSelect.addEventListener('change', function() {
+                        const customDiv = document.getElementById('customPointsDiv');
+                        if (this.value === 'custom') {
+                            customDiv.classList.remove('hidden');
+                        } else {
+                            customDiv.classList.add('hidden');
+                        }
+                    });
+                }
+            }, 1000);
+        });
+
+        function giveReward() {
+            if (!currentModalStudent) return;
+            
+            const rewardType = document.getElementById('rewardType').value;
+            const customPoints = document.getElementById('customPoints').value;
+            const reason = document.getElementById('rewardReason').value.trim();
+            
+            if (!rewardType) {
+                alert('Mohon pilih jenis reward terlebih dahulu!');
+                return;
+            }
+            
+            if (!reason) {
+                alert('Mohon berikan alasan pemberian reward!');
+                return;
+            }
+            
+            let points = 0;
+            let typeName = '';
+            
+            switch (rewardType) {
+                case 'excellent':
+                    points = 50;
+                    typeName = 'Prestasi Luar Biasa';
+                    break;
+                case 'improvement':
+                    points = 30;
+                    typeName = 'Peningkatan Signifikan';
+                    break;
+                case 'consistency':
+                    points = 20;
+                    typeName = 'Konsistensi Baik';
+                    break;
+                case 'participation':
+                    points = 10;
+                    typeName = 'Partisipasi Aktif';
+                    break;
+                case 'custom':
+                    points = parseInt(customPoints);
+                    typeName = 'Reward Khusus';
+                    if (!points || points < 1 || points > 100) {
+                        alert('Mohon masukkan jumlah poin yang valid (1-100)!');
+                        return;
+                    }
+                    break;
+            }
+            
+            // Create reward record
+            const reward = {
+                id: Date.now(),
+                type: typeName,
+                points: points,
+                reason: reason,
+                date: new Date().toLocaleString('id-ID'),
+                givenBy: currentUser.name
+            };
+            
+            // Add to rewards
+            if (!rewards[currentModalStudent]) {
+                rewards[currentModalStudent] = [];
+            }
+            rewards[currentModalStudent].push(reward);
+            
+            // Update student points
+            students[currentModalStudent].totalPoints += points;
+            students[currentModalStudent].lastUpdate = new Date().toLocaleString('id-ID');
+            
+            // Save to localStorage
+            localStorage.setItem('rewards_montong', JSON.stringify(rewards));
+            localStorage.setItem('students_montong', JSON.stringify(students));
+            
+            // Update modal display
+            document.getElementById('modalStudentPoints').textContent = `${students[currentModalStudent].totalPoints} Poin`;
+            
+            // Determine new reward level
+            let rewardLevel = 'Belum Ada';
+            const totalPoints = students[currentModalStudent].totalPoints;
+            if (totalPoints >= 500) rewardLevel = '🥇 Siswa Terbaik';
+            else if (totalPoints >= 300) rewardLevel = '🥈 Siswa Berprestasi';
+            else if (totalPoints >= 100) rewardLevel = '🥉 Siswa Teladan';
+            
+            document.getElementById('modalStudentReward').textContent = rewardLevel;
+            
+            // Reload reward history
+            loadRewardHistory(currentModalStudent);
+            
+            // Update teacher dashboard
+            updateTeacherStats();
+            
+            // Reset form
+            document.getElementById('rewardType').value = '';
+            document.getElementById('customPoints').value = '';
+            document.getElementById('rewardReason').value = '';
+            document.getElementById('customPointsDiv').classList.add('hidden');
+            
+            // Show success notification for teacher
+            showTeacherSuccessNotification(`Reward "${typeName}" berhasil diberikan kepada ${students[currentModalStudent].name}! (+${points} poin) 🎉`);
+        }
+
+        function loadAnnouncements() {
+            const announcementsList = document.getElementById('announcementsList');
+            if (announcements.length === 0) {
+                announcementsList.innerHTML = '<p class="text-sm text-blue-700">Belum ada pengumuman terbaru.</p>';
+                return;
+            }
+
+            announcementsList.innerHTML = '';
+            announcements.slice(0, 3).forEach(announcement => {
+                const div = document.createElement('div');
+                div.className = 'bg-white rounded-lg p-3 border border-blue-200';
+                div.innerHTML = `
+                    <p class="text-sm text-gray-800 mb-1">${announcement.text}</p>
+                    <p class="text-xs text-gray-500">Oleh: ${announcement.author} - ${announcement.date}</p>
+                `;
+                announcementsList.appendChild(div);
+            });
+        }
+
+        // Student Management Functions
+        function openAddStudentModal() {
+            document.getElementById('addStudentModal').classList.remove('hidden');
+        }
+
+        function closeAddStudentModal() {
+            document.getElementById('addStudentModal').classList.add('hidden');
+            document.getElementById('addStudentForm').reset();
+        }
+
+        function openUploadModal() {
+            document.getElementById('uploadExcelModal').classList.remove('hidden');
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadExcelModal').classList.add('hidden');
+            document.getElementById('excelFileInput').value = '';
+        }
+
+        function openDeleteExcelModal() {
+            document.getElementById('deleteExcelModal').classList.remove('hidden');
+        }
+
+        function closeDeleteExcelModal() {
+            document.getElementById('deleteExcelModal').classList.add('hidden');
+            document.getElementById('deleteExcelFileInput').value = '';
+        }
+
+        function openDeleteModal(nis) {
+            const student = students[nis];
+            if (!student) return;
+
+            studentToDelete = nis;
+            document.getElementById('deleteStudentNIS').textContent = student.nis;
+            document.getElementById('deleteStudentName').textContent = student.name;
+            document.getElementById('deleteStudentClass').textContent = student.class;
+            document.getElementById('deleteConfirmModal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteConfirmModal').classList.add('hidden');
+            studentToDelete = null;
+        }
+
+        // Add student form handler
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                const addStudentForm = document.getElementById('addStudentForm');
+                if (addStudentForm) {
+                    addStudentForm.addEventListener('submit', function(e) {
+                        e.preventDefault();
+                        
+                        const nis = document.getElementById('newStudentNIS').value.trim();
+                        const name = document.getElementById('newStudentName').value.trim().toUpperCase();
+                        const studentClass = document.getElementById('newStudentClass').value;
+                        
+                        // Validation
+                        if (!nis || !name || !studentClass) {
+                            alert('Mohon lengkapi semua field!');
+                            return;
+                        }
+                        
+                        if (studentData[nis] || students[nis]) {
+                            alert('NIS sudah terdaftar! Gunakan NIS yang berbeda.');
+                            return;
+                        }
+                        
+                        // Add to studentData and students
+                        studentData[nis] = { name: name, class: studentClass };
+                        students[nis] = {
+                            name: name,
+                            nis: nis,
+                            class: studentClass,
+                            totalPoints: 0,
+                            lastUpdate: null,
+                            dailyPoints: {}
+                        };
+                        
+                        // Save to localStorage
+                        localStorage.setItem('studentData_montong', JSON.stringify(studentData));
+                        localStorage.setItem('students_montong', JSON.stringify(students));
+                        
+                        // Update display
+                        updateTeacherStats();
+                        closeAddStudentModal();
+                        
+                        // Show success notification
+                        showTeacherSuccessNotification(`Siswa ${name} berhasil ditambahkan! 👨‍🎓`);
+                    });
+                }
+            }, 1000);
+        });
+
+        function confirmDeleteStudent() {
+            if (!studentToDelete) return;
+            
+            const student = students[studentToDelete];
+            const studentName = student.name;
+            
+            // Remove from all data structures
+            delete studentData[studentToDelete];
+            delete students[studentToDelete];
+            delete rewards[studentToDelete];
+            
+            // Remove all reports for this student
+            Object.keys(reports).forEach(key => {
+                if (reports[key].studentNis === studentToDelete) {
+                    delete reports[key];
+                }
+            });
+            
+            // Save to localStorage
+            localStorage.setItem('studentData_montong', JSON.stringify(studentData));
+            localStorage.setItem('students_montong', JSON.stringify(students));
+            localStorage.setItem('rewards_montong', JSON.stringify(rewards));
+            localStorage.setItem('reports_montong', JSON.stringify(reports));
+            
+            // Update display
+            updateTeacherStats();
+            closeDeleteModal();
+            
+            // Show success notification
+            showTeacherSuccessNotification(`Siswa ${studentName} berhasil dihapus dari sistem! 🗑️`);
+        }
+
+        function downloadTemplate() {
+            // Create Excel template with proper format
+            const templateData = [
+                ['NIS', 'Nama Siswa', 'Kelas'],
+                ['1234', 'AHMAD BUDI SANTOSO', 'XI-A'],
+                ['1235', 'SITI AMINAH PUTRI', 'XI-B'],
+                ['1236', 'MUHAMMAD RIZKI PRATAMA', 'XII-A'],
+                ['1237', 'DEWI SARTIKA NINGRUM', 'X-A'],
+                ['1238', 'BAYU SETIAWAN', 'XI-A'],
+                ['1239', 'RINA KARTIKA SARI', 'X-B']
+            ];
+            
+            // Create workbook and worksheet
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(templateData);
+            
+            // Set column widths
+            ws['!cols'] = [
+                { wch: 10 }, // NIS column
+                { wch: 25 }, // Nama Siswa column
+                { wch: 10 }  // Kelas column
+            ];
+            
+            // Add worksheet to workbook
+            XLSX.utils.book_append_sheet(wb, ws, 'Data Siswa');
+            
+            // Download file
+            XLSX.writeFile(wb, 'Template_Data_Siswa_SMAN1_Montong.xlsx');
+            
+            showTeacherSuccessNotification('Template Excel berhasil didownload! Format: NIS, Nama Siswa, Kelas 📥');
+        }
+
+        function uploadExcelFile() {
+            const fileInput = document.getElementById('excelFileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Mohon pilih file Excel terlebih dahulu!');
+                return;
+            }
+            
+            // Check file extension
+            const fileName = file.name.toLowerCase();
+            if (!fileName.endsWith('.xlsx') && !fileName.endsWith('.xls')) {
+                alert('File harus berupa Excel (.xlsx atau .xls)! Bukan CSV atau format lain.');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    
+                    // Get first worksheet
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    
+                    // Convert to JSON
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                    
+                    if (jsonData.length < 2) {
+                        alert('File Excel tidak valid! Pastikan file memiliki header dan minimal 1 data siswa.');
+                        return;
+                    }
+                    
+                    let addedCount = 0;
+                    let skippedCount = 0;
+                    const addedStudents = [];
+                    
+                    // Skip header (first row)
+                    for (let i = 1; i < jsonData.length; i++) {
+                        const row = jsonData[i];
+                        if (!row || row.length < 3) continue;
+                        
+                        const nis = String(row[0] || '').trim();
+                        const name = String(row[1] || '').trim().toUpperCase();
+                        const studentClass = String(row[2] || '').trim();
+                        
+                        if (!nis || !name || !studentClass) continue;
+                        
+                        // Check if already exists
+                        if (studentData[nis] || students[nis]) {
+                            skippedCount++;
+                            continue;
+                        }
+                        
+                        // Add student
+                        studentData[nis] = { name: name, class: studentClass };
+                        students[nis] = {
+                            name: name,
+                            nis: nis,
+                            class: studentClass,
+                            totalPoints: 0,
+                            lastUpdate: null,
+                            dailyPoints: {}
+                        };
+                        
+                        addedStudents.push(name);
+                        addedCount++;
+                    }
+                    
+                    if (addedCount === 0) {
+                        alert('Tidak ada data siswa baru yang ditambahkan. Semua NIS mungkin sudah terdaftar.');
+                        return;
+                    }
+                    
+                    // Save to localStorage
+                    localStorage.setItem('studentData_montong', JSON.stringify(studentData));
+                    localStorage.setItem('students_montong', JSON.stringify(students));
+                    
+                    // Update display
+                    updateTeacherStats();
+                    closeUploadModal();
+                    
+                    // Show success notification
+                    let message = `${addedCount} siswa berhasil ditambahkan dari file Excel!`;
+                    if (skippedCount > 0) {
+                        message += ` ${skippedCount} siswa dilewati (NIS sudah ada).`;
+                    }
+                    
+                    // Show some added student names
+                    if (addedStudents.length <= 3) {
+                        message += `\nSiswa yang ditambahkan: ${addedStudents.join(', ')}`;
+                    } else {
+                        message += `\nTermasuk: ${addedStudents.slice(0, 3).join(', ')} dan ${addedStudents.length - 3} lainnya`;
+                    }
+                    
+                    showTeacherSuccessNotification(message + ' 📊');
+                    
+                } catch (error) {
+                    alert('Error membaca file Excel! Pastikan file adalah Excel yang valid (.xlsx atau .xls) dan sesuai format template.');
+                    console.error('Excel upload error:', error);
+                }
+            };
+            
+            reader.readAsArrayBuffer(file);
+        }
+
+        function deleteViaExcel() {
+            const fileInput = document.getElementById('deleteExcelFileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Mohon pilih file Excel terlebih dahulu!');
+                return;
+            }
+            
+            // Check file extension
+            const fileName = file.name.toLowerCase();
+            if (!fileName.endsWith('.xlsx') && !fileName.endsWith('.xls')) {
+                alert('File harus berupa Excel (.xlsx atau .xls)! Bukan CSV atau format lain.');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    
+                    // Get first worksheet
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    
+                    // Convert to JSON
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                    
+                    if (jsonData.length < 2) {
+                        alert('File Excel tidak valid! Pastikan file memiliki header dan minimal 1 NIS siswa.');
+                        return;
+                    }
+                    
+                    let deletedCount = 0;
+                    let notFoundCount = 0;
+                    const deletedStudents = [];
+                    
+                    // Skip header (first row)
+                    for (let i = 1; i < jsonData.length; i++) {
+                        const row = jsonData[i];
+                        if (!row || row.length < 1) continue;
+                        
+                        const nis = String(row[0] || '').trim();
+                        if (!nis) continue;
+                        
+                        // Check if student exists
+                        if (!studentData[nis] && !students[nis]) {
+                            notFoundCount++;
+                            continue;
+                        }
+                        
+                        const studentName = students[nis] ? students[nis].name : studentData[nis].name;
+                        deletedStudents.push(studentName);
+                        
+                        // Remove from all data structures
+                        delete studentData[nis];
+                        delete students[nis];
+                        delete rewards[nis];
+                        
+                        // Remove all reports for this student
+                        Object.keys(reports).forEach(key => {
+                            if (reports[key].studentNis === nis) {
+                                delete reports[key];
+                            }
+                        });
+                        
+                        deletedCount++;
+                    }
+                    
+                    if (deletedCount === 0) {
+                        alert('Tidak ada siswa yang dihapus. Pastikan NIS yang ada di file Excel benar dan terdaftar di sistem.');
+                        return;
+                    }
+                    
+                    // Save to localStorage
+                    localStorage.setItem('studentData_montong', JSON.stringify(studentData));
+                    localStorage.setItem('students_montong', JSON.stringify(students));
+                    localStorage.setItem('rewards_montong', JSON.stringify(rewards));
+                    localStorage.setItem('reports_montong', JSON.stringify(reports));
+                    
+                    // Update display
+                    updateTeacherStats();
+                    closeDeleteExcelModal();
+                    
+                    // Show success notification
+                    let message = `${deletedCount} siswa berhasil dihapus dari file Excel!`;
+                    if (notFoundCount > 0) {
+                        message += ` ${notFoundCount} NIS tidak ditemukan.`;
+                    }
+                    
+                    // Show detailed list of deleted students
+                    if (deletedStudents.length <= 5) {
+                        message += `\nSiswa yang dihapus: ${deletedStudents.join(', ')}`;
+                    } else {
+                        message += `\nTermasuk: ${deletedStudents.slice(0, 3).join(', ')} dan ${deletedStudents.length - 3} lainnya`;
+                    }
+                    
+                    showTeacherSuccessNotification(message + ' 🗑️');
+                    
+                } catch (error) {
+                    alert('Error membaca file Excel! Pastikan file adalah Excel yang valid (.xlsx atau .xls) dan sesuai format template.');
+                    console.error('Excel delete error:', error);
+                }
+            };
+            
+            reader.readAsArrayBuffer(file);
+        }
+
+        function logout() {
+            currentUser = null;
+            currentLoginType = null;
+            document.getElementById('adminDashboard').classList.add('hidden');
+            document.getElementById('studentDashboard').classList.add('hidden');
+            document.getElementById('teacherDashboard').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('loginTypeSelection').classList.remove('hidden');
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('loginInfo').classList.add('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9711a98742e6fd37',t:'MTc1NTUyMjc0MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+
